@@ -1,15 +1,18 @@
-name: PdlRain
-version: 0.1
-main: is.pdl.pdlrain.PdlRain
-api-version: 1.16
+name: LunarWeatherSky
+version: 1.0.0
+main: com.lunarweathersky.LunarWeatherSky
+description: Cambia el color del cielo con paquetes de clima, solo para jugadores con Lunar Client.
+depend: [Apollo-Bukkit]
 commands:
   rainstate:
-    usage: /<command> <state> [player]
-    description: Sets the rain state.
-    aliases: [rainlevel, rain]
-    permission: pdlrain.rainstate
+    description: Intensidad de lluvia (color del cielo) para jugadores con Lunar Client.
+    usage: /<command> <valor|reset> [jugador|all]
+    permission: lunarweathersky.admin
   thunderstate:
-    usage: /<command> <state> [player]
-    description: Sets the thunder state.
-    aliases: [thunderlevel, thunder]
-    permission: pdlrain.thunderstate
+    description: Intensidad de trueno (oscurecimiento) para jugadores con Lunar Client.
+    usage: /<command> <valor|reset> [jugador|all]
+    permission: lunarweathersky.admin
+permissions:
+  lunarweathersky.admin:
+    description: Usar /rainstate y /thunderstate.
+    default: op
