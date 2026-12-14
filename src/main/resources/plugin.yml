@@ -1,18 +1,18 @@
 name: LunarWeatherSky
 version: 1.0.0
 main: com.lunarweathersky.LunarWeatherSky
-description: Cambia el color del cielo con paquetes de clima, solo para jugadores con Lunar Client.
+description: Changes the sky color with weather packets, only for Lunar Client players.
 depend: [Apollo-Bukkit]
 commands:
   rainstate:
-    description: Intensidad de lluvia (color del cielo) para jugadores con Lunar Client.
-    usage: /<command> <valor|reset> [jugador|all]
+    description: Rain strength (sky color) for Lunar Client players.
+    usage: /<command> <value|reset> [player|all]
     permission: lunarweathersky.admin
   thunderstate:
-    description: Intensidad de trueno (oscurecimiento) para jugadores con Lunar Client.
-    usage: /<command> <valor|reset> [jugador|all]
+    description: Thunder strength (darkening) for Lunar Client players.
+    usage: /<command> <value|reset> [player|all]
     permission: lunarweathersky.admin
 permissions:
   lunarweathersky.admin:
-    description: Usar /rainstate y /thunderstate.
+    description: Use /rainstate and /thunderstate.
     default: op

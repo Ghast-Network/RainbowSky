@@ -20,8 +20,8 @@ final class SkyListener implements Listener, ApolloListener {
         this.plugin = plugin;
     }
 
-    // Apollo: el jugador acaba de confirmar Lunar Client (puede llegar fuera del hilo principal;
-    // resendLater solo agenda una tarea, el resto corre en el hilo principal).
+    // Apollo: the player just confirmed Lunar Client (may arrive off the main thread;
+    // resendLater only schedules a task, everything else runs on the main thread).
     @Listen
     private void onApolloRegister(ApolloRegisterPlayerEvent event) {
         plugin.resendLater(event.getPlayer().getUniqueId());
@@ -37,7 +37,7 @@ final class SkyListener implements Listener, ApolloListener {
         plugin.resendLater(event.getPlayer().getUniqueId());
     }
 
-    // LOWEST: antes de que Apollo desregistre al jugador, para que hasSupport() siga siendo true.
+    // LOWEST: runs before Apollo unregisters the player, so hasSupport() is still true.
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {
         if (plugin.isCustom(event.getPlayer().getUniqueId())) {
@@ -45,7 +45,7 @@ final class SkyListener implements Listener, ApolloListener {
         }
     }
 
-    // El clima real no puede empezar; sí puede terminar (así nunca queda atascado lloviendo).
+    // Real weather cannot start; it can still end (so a world never gets stuck raining).
     @EventHandler(ignoreCancelled = true)
     public void onWeather(WeatherChangeEvent event) {
         if (event.toWeatherState()) {

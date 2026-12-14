@@ -16,16 +16,16 @@ public final class LunarWeatherSky extends JavaPlugin {
     static final int THUNDER = 1;
     private static final long RESEND_DELAY_TICKS = 5L;
 
-    /** Estado de "all": lo reciben los jugadores sin valor propio y los que entren después. */
+    /** "all" state: used by players without their own values and by players who join later. */
     private final float[] global = new float[2];
-    /** Valores propios por jugador (en memoria mientras el servidor esté encendido). */
+    /** Per-player values (kept in memory while the server is running). */
     private final Map<UUID, float[]> perPlayer = new HashMap<>();
     private SkyListener listener;
 
     @Override
     public void onEnable() {
-        // Sin lluvia real de base: si no, el fundido natural del servidor (paquetes 7/8
-        // durante ~100 ticks) pisaría el cielo falso. SkyListener impide que vuelva a empezar.
+        // Start with no real rain: otherwise the server's natural fade (packets 7/8 for
+        // ~100 ticks) would overwrite the fake sky. SkyListener stops it from starting again.
         for (World world : getServer().getWorlds()) {
             world.setStorm(false);
             world.setThundering(false);
@@ -59,7 +59,7 @@ public final class LunarWeatherSky extends JavaPlugin {
         return s[RAIN] != 0.0F || s[THUNDER] != 0.0F;
     }
 
-    /** Cambia rain o thunder para todos (target == null) o para un jugador, y lo envía ya. */
+    /** Sets rain or thunder for everyone (target == null) or for one player, and sends it right away. */
     void set(Player target, int index, float value) {
         if (target == null) {
             global[index] = value;
@@ -89,7 +89,7 @@ public final class LunarWeatherSky extends JavaPlugin {
         }
     }
 
-    /** Reenvío tras registro Apollo / cambio de mundo / respawn: el cliente recrea su mundo y pierde el cielo. */
+    /** Resend after Apollo registration / world change / respawn: the client recreates its world and loses the sky. */
     void resendLater(UUID id) {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             Player player = Bukkit.getPlayer(id);

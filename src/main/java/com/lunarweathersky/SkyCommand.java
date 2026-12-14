@@ -7,7 +7,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/** /rainstate y /thunderstate: <valor|reset> [jugador|all]. Sin jugador = all. */
+/** /rainstate and /thunderstate: <value|reset> [player|all]. No player = all. */
 final class SkyCommand implements CommandExecutor {
 
     private final LunarWeatherSky plugin;
@@ -19,10 +19,10 @@ final class SkyCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length < 1 || args.length > 2) {
-            return false; // Bukkit muestra el "usage" del plugin.yml
+            return false; // Bukkit shows the "usage" from plugin.yml
         }
         boolean rain = cmd.getName().equalsIgnoreCase("rainstate");
-        String what = rain ? "Lluvia" : "Trueno";
+        String what = rain ? "Rain" : "Thunder";
 
         float value;
         if (args[0].equalsIgnoreCase("reset")) {
@@ -31,11 +31,11 @@ final class SkyCommand implements CommandExecutor {
             try {
                 value = Float.parseFloat(args[0]);
             } catch (NumberFormatException e) {
-                sender.sendMessage(ChatColor.RED + "Valor no valido: " + args[0] + " (usa un numero o 'reset').");
+                sender.sendMessage(ChatColor.RED + "Invalid value: " + args[0] + " (use a number or 'reset').");
                 return true;
             }
             if (Float.isNaN(value) || Float.isInfinite(value)) {
-                sender.sendMessage(ChatColor.RED + "El valor debe ser un numero finito.");
+                sender.sendMessage(ChatColor.RED + "The value must be a finite number.");
                 return true;
             }
         }
@@ -50,22 +50,22 @@ final class SkyCommand implements CommandExecutor {
                     lunar++;
                 }
             }
-            sender.sendMessage(ChatColor.GREEN + what + " = " + value + " para todos ("
-                + lunar + " jugador(es) con Lunar Client ahora; tambien se aplicara a los que entren).");
+            sender.sendMessage(ChatColor.GREEN + what + " = " + value + " for everyone ("
+                + lunar + " Lunar Client player(s) now; it will also apply to players who join later).");
             return true;
         }
 
         Player target = Bukkit.getPlayer(args[1]);
         if (target == null) {
-            sender.sendMessage(ChatColor.RED + "Jugador no encontrado: " + args[1]);
+            sender.sendMessage(ChatColor.RED + "Player not found: " + args[1]);
             return true;
         }
         if (!SkyPackets.isLunar(target)) {
-            sender.sendMessage(ChatColor.YELLOW + target.getName() + " no usa Lunar Client: no se le envia nada.");
+            sender.sendMessage(ChatColor.YELLOW + target.getName() + " is not using Lunar Client: nothing is sent to them.");
             return true;
         }
         plugin.set(target, index, value);
-        sender.sendMessage(ChatColor.GREEN + what + " = " + value + " para " + target.getName() + ".");
+        sender.sendMessage(ChatColor.GREEN + what + " = " + value + " for " + target.getName() + ".");
         return true;
     }
 }
