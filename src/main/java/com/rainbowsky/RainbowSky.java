@@ -2,6 +2,8 @@ package com.rainbowsky;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -17,11 +19,12 @@ public final class RainbowSky extends JavaPlugin {
 
     /** "all" state: used by players without their own values and by players who join later. */
     private final float[] global = new float[2];
-    /** Per-player values (kept in memory while the server is running). */
+    /** Per-player values. Both are saved to config.yml and survive restarts. */
     private final Map<UUID, float[]> perPlayer = new HashMap<>();
 
     @Override
     public void onEnable() {
+        load();
         // Start with no real rain: otherwise the server's natural fade (packets 7/8 for
         // ~100 ticks) would overwrite the fake sky. SkyListener stops it from starting again.
         for (World world : getServer().getWorlds()) {
@@ -33,6 +36,39 @@ public final class RainbowSky extends JavaPlugin {
         SkyCommand command = new SkyCommand(this);
         getCommand("rainstate").setExecutor(command);
         getCommand("thunderstate").setExecutor(command);
+
+        // Players already online (e.g. after /reload) get the saved sky too.
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            resendLater(player.getUniqueId());
+        }
+    }
+
+    private void load() {
+        FileConfiguration config = getConfig();
+        global[RAIN] = (float) config.getDouble("global.rain");
+        global[THUNDER] = (float) config.getDouble("global.thunder");
+        ConfigurationSection players = config.getConfigurationSection("players");
+        if (players == null) {
+            return;
+        }
+        for (String id : players.getKeys(false)) {
+            perPlayer.put(UUID.fromString(id), new float[] {
+                (float) players.getDouble(id + ".rain"),
+                (float) players.getDouble(id + ".thunder")
+            });
+        }
+    }
+
+    private void save() {
+        FileConfiguration config = getConfig();
+        config.set("global.rain", global[RAIN]);
+        config.set("global.thunder", global[THUNDER]);
+        config.set("players", null);
+        for (Map.Entry<UUID, float[]> entry : perPlayer.entrySet()) {
+            config.set("players." + entry.getKey() + ".rain", entry.getValue()[RAIN]);
+            config.set("players." + entry.getKey() + ".thunder", entry.getValue()[THUNDER]);
+        }
+        saveConfig();
     }
 
     @Override
@@ -64,15 +100,16 @@ public final class RainbowSky extends JavaPlugin {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 push(player);
             }
-            return;
+        } else {
+            float[] own = perPlayer.get(target.getUniqueId());
+            if (own == null) {
+                own = global.clone();
+                perPlayer.put(target.getUniqueId(), own);
+            }
+            own[index] = value;
+            push(target);
         }
-        float[] own = perPlayer.get(target.getUniqueId());
-        if (own == null) {
-            own = global.clone();
-            perPlayer.put(target.getUniqueId(), own);
-        }
-        own[index] = value;
-        push(target);
+        save();
     }
 
     void push(Player player) {
