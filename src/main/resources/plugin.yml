@@ -1,18 +1,17 @@
-name: LunarWeatherSky
+name: RainbowSky
 version: 1.0.0
-main: com.lunarweathersky.LunarWeatherSky
-description: Changes the sky color with weather packets, only for Lunar Client players.
-depend: [Apollo-Bukkit]
+main: com.rainbowsky.RainbowSky
+description: Changes the sky color with weather packets.
 commands:
   rainstate:
-    description: Rain strength (sky color) for Lunar Client players.
+    description: Rain strength (sky color).
     usage: /<command> <value|reset> [player|all]
-    permission: lunarweathersky.admin
+    permission: rainbowsky.admin
   thunderstate:
-    description: Thunder strength (darkening) for Lunar Client players.
+    description: Thunder strength (darkening).
     usage: /<command> <value|reset> [player|all]
-    permission: lunarweathersky.admin
+    permission: rainbowsky.admin
 permissions:
-  lunarweathersky.admin:
+  rainbowsky.admin:
     description: Use /rainstate and /thunderstate.
     default: op

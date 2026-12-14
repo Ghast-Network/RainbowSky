@@ -1,29 +1,24 @@
-package com.lunarweathersky;
+package com.rainbowsky;
 
-import com.lunarclient.apollo.event.ApolloListener;
-import com.lunarclient.apollo.event.Listen;
-import com.lunarclient.apollo.event.player.ApolloRegisterPlayerEvent;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.weather.ThunderChangeEvent;
 import org.bukkit.event.weather.WeatherChangeEvent;
 
-final class SkyListener implements Listener, ApolloListener {
+final class SkyListener implements Listener {
 
-    private final LunarWeatherSky plugin;
+    private final RainbowSky plugin;
 
-    SkyListener(LunarWeatherSky plugin) {
+    SkyListener(RainbowSky plugin) {
         this.plugin = plugin;
     }
 
-    // Apollo: the player just confirmed Lunar Client (may arrive off the main thread;
-    // resendLater only schedules a task, everything else runs on the main thread).
-    @Listen
-    private void onApolloRegister(ApolloRegisterPlayerEvent event) {
+    // The client builds a new world on join and on dimension change, losing the sky values.
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
         plugin.resendLater(event.getPlayer().getUniqueId());
     }
 
@@ -35,14 +30,6 @@ final class SkyListener implements Listener, ApolloListener {
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
         plugin.resendLater(event.getPlayer().getUniqueId());
-    }
-
-    // LOWEST: runs before Apollo unregisters the player, so hasSupport() is still true.
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onQuit(PlayerQuitEvent event) {
-        if (plugin.isCustom(event.getPlayer().getUniqueId())) {
-            SkyPackets.reset(event.getPlayer());
-        }
     }
 
     // Real weather cannot start; it can still end (so a world never gets stuck raining).

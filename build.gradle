@@ -2,19 +2,16 @@ plugins {
     id 'java'
 }
 
-group = 'com.lunarweathersky'
+group = 'com.rainbowsky'
 version = '1.0.0'
 
 repositories {
     mavenCentral()
     maven { url = 'https://repo.codemc.io/repository/nms/' } // spigot 1.8.8 (v1_8_R3) with NMS classes
-    maven { url = 'https://repo.lunarclient.dev' }           // Apollo (Lunar Client)
 }
 
 dependencies {
     compileOnly 'org.spigotmc:spigot:1.8.8-R0.1-SNAPSHOT'
-    compileOnly 'com.lunarclient:apollo-api:1.3.0'
-    compileOnly 'net.kyori:adventure-api:4.24.0' // ApolloPlayer extends Audience; Apollo-Bukkit provides it at runtime
 }
 
 tasks.withType(JavaCompile).configureEach {

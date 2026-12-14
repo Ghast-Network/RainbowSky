@@ -1,14 +1,10 @@
-package com.lunarweathersky;
+package com.rainbowsky;
 
-import com.lunarclient.apollo.Apollo;
 import net.minecraft.server.v1_8_R3.PacketPlayOutGameStateChange;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
-/**
- * The plugin's only packet output. Everything goes through {@link #send}, which skips
- * any player without Lunar Client: vanilla, Forge, Badlion, etc. never receive anything.
- */
+/** The plugin's only packet output. */
 final class SkyPackets {
 
     // PacketPlayOutGameStateChange reasons in the 1.8 protocol (47)
@@ -17,10 +13,6 @@ final class SkyPackets {
     private static final int THUNDER_STRENGTH = 8;
 
     private SkyPackets() {
-    }
-
-    static boolean isLunar(Player player) {
-        return Apollo.getPlayerManager().hasSupport(player.getUniqueId());
     }
 
     static void apply(Player player, float rain, float thunder) {
@@ -35,9 +27,6 @@ final class SkyPackets {
     }
 
     private static void send(Player player, int reason, float value) {
-        if (!isLunar(player)) {
-            return;
-        }
         ((CraftPlayer) player).getHandle().playerConnection
             .sendPacket(new PacketPlayOutGameStateChange(reason, value));
     }

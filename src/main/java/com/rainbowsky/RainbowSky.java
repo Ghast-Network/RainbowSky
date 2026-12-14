@@ -1,6 +1,5 @@
-package com.lunarweathersky;
+package com.rainbowsky;
 
-import com.lunarclient.apollo.event.EventBus;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -10,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-public final class LunarWeatherSky extends JavaPlugin {
+public final class RainbowSky extends JavaPlugin {
 
     static final int RAIN = 0;
     static final int THUNDER = 1;
@@ -20,7 +19,6 @@ public final class LunarWeatherSky extends JavaPlugin {
     private final float[] global = new float[2];
     /** Per-player values (kept in memory while the server is running). */
     private final Map<UUID, float[]> perPlayer = new HashMap<>();
-    private SkyListener listener;
 
     @Override
     public void onEnable() {
@@ -30,9 +28,7 @@ public final class LunarWeatherSky extends JavaPlugin {
             world.setStorm(false);
             world.setThundering(false);
         }
-        listener = new SkyListener(this);
-        getServer().getPluginManager().registerEvents(listener, this);
-        EventBus.getBus().register(listener);
+        getServer().getPluginManager().registerEvents(new SkyListener(this), this);
 
         SkyCommand command = new SkyCommand(this);
         getCommand("rainstate").setExecutor(command);
@@ -41,7 +37,6 @@ public final class LunarWeatherSky extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        EventBus.getBus().unregister(listener);
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (isCustom(player.getUniqueId())) {
                 SkyPackets.reset(player);
@@ -89,7 +84,7 @@ public final class LunarWeatherSky extends JavaPlugin {
         }
     }
 
-    /** Resend after Apollo registration / world change / respawn: the client recreates its world and loses the sky. */
+    /** Resend after join / world change / respawn: the client recreates its world and loses the sky. */
     void resendLater(UUID id) {
         Bukkit.getScheduler().runTaskLater(this, () -> {
             Player player = Bukkit.getPlayer(id);
